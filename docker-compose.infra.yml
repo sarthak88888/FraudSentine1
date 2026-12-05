@@ -1,0 +1,13 @@
+# Infrastructure only (Kafka + Redis) for local development: the Python services run on the host.
+#   docker compose -f docker-compose.infra.yml up -d
+# apache/kafka runs a single KRaft node (no ZooKeeper); its default listener is localhost:9092,
+# so host clients connect to localhost:9092. Topics are auto-created on first use.
+services:
+  kafka:
+    image: apache/kafka:3.7.0
+    restart: unless-stopped        # come back after Docker Desktop / the laptop restarts
+    ports: ["9092:9092"]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports: ["6379:6379"]

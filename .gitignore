@@ -1,0 +1,83 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data (too large for git — use git-lfs or DVC)
+data/raw/
+data/processed/
+*.csv
+*.parquet
+*.feather
+
+# Models (use MLflow registry instead)
+models/*.pkl
+models/*.joblib
+models/*.json
+models/*.ubj
+
+# MLflow (tracking DB + artifacts are local state, never commit them)
+mlruns/
+mlartifacts/
+mlflow.db
+*.db
+
+# Reports / outputs
+reports/*.png
+reports/*.json
+reports/*.html
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker volumes
+grafana_data/
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Logs
+*.log
+logs/
+
+drift_demo_workspace/
+data/live/
+models/versions/
+
+models_backup_phase4/
+reports/drift/
+reports/retrain/
+*.bak
+demo_out*
+
+train_log*

@@ -1,0 +1,25 @@
+FROM python:3.11-slim
+
+LABEL description="FraudSentinel FastAPI inference service"
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+COPY config/ ./config/
+
+RUN useradd -m appuser && chown -R appuser /app
+USER appuser
+
+EXPOSE 8000
+
+# Stdlib healthcheck (no curl in the image). One worker per container: the in-process stats and the
+# /metrics registry are per process, so scale with replicas, not with --workers.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+  CMD ["python", "-m", "src.healthcheck", "api"]
+
+CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

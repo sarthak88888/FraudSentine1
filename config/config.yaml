@@ -1,0 +1,101 @@
+model:
+  name: "fraud_sentinel"
+  version: "2.0"
+  params:                    # XGBoost (fixed; no early stopping, not tuned - see README limitations)
+    n_estimators: 300
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+  logreg:
+    max_iter: 2000
+  rf:
+    n_estimators: 200
+    min_samples_leaf: 3
+    n_jobs: -1
+    random_state: 42
+
+data:
+  raw_path: "data/raw/creditcard.csv"
+  test_frac: 0.20            # latest 20% of rows (by Time) = test; earliest 80% = development
+  random_state: 42           # SMOTE / SHAP sampling
+
+training:
+  candidates: [xgb_none, xgb_scale_pos_weight, xgb_smote, logreg, random_forest]
+  n_cv_chunks: 5             # expanding-window CV: 4 validation folds
+  target_precision: 0.90     # for "recall at fixed precision"
+  bootstrap_resamples: 500
+  calibration_methods: [isotonic, sigmoid]
+  # Tie-break for model selection, simplest first (see select_model). Decided AFTER seeing the
+  # first real-data comparison, where several models were statistically tied.
+  simplicity_order: [logreg, xgb_none, xgb_scale_pos_weight, xgb_smote, random_forest]
+
+artifacts:
+  model_path: "models/model_bundle.joblib"
+  reports_dir: "reports"
+
+streaming:
+  bootstrap_servers: "localhost:9092"      # env KAFKA_BOOTSTRAP_SERVERS overrides
+  topic_transactions: "transactions"
+  topic_alerts: "fraud_alerts"
+  topic_explanations: "fraud_explanations"
+  topic_dead_letter: "transactions_dlq"
+  topic_partitions: 1                      # single dev broker; raise partitions to scale consumers
+  topic_replication: 1
+  metrics_port: 8001                       # the consumer's Prometheus metrics (env METRICS_PORT overrides)
+  group_id: "fraud_sentinel"
+  auto_offset_reset: "earliest"
+  batch_size: 100                          # max messages scored together
+  poll_timeout_s: 0.5                      # max wait to fill a batch (bounds added latency at low traffic)
+  explanation_queue_size: 100              # bounded SHAP backlog; overflow is dropped, never blocks scoring
+  redis_url: "redis://localhost:6379/0"    # env REDIS_URL overrides; empty string disables streaming features
+  feature_windows_s: [60, 3600]
+  n_cards: 5000                            # SIMULATED card ids (dataset has none)
+
+mlflow:
+  tracking_uri: "sqlite:///mlflow.db"
+  experiment_name: "FraudSentinel"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+
+decision:
+  # ASSUMPTIONS, not measurements: replace with your institution's real figures.
+  review_cost: 5.0                 # cost of one manual review of an alert (currency units)
+  missed_fraud_fixed_cost: 0.0     # extra cost per missed fraud on top of its Amount (e.g. chargeback fee)
+  review_cost_sensitivity: [1, 2, 5, 10, 25, 50]
+  high_probability: 0.5            # calibrated probability from which an alert is tiered HIGH
+
+monitoring:
+  # Drift rule (see src/monitoring/drift.py). A feature is drifted only if BOTH psi and effect size pass.
+  reference_rows: 20000            # rows of training data kept in the model bundle as the reference
+  window_rows: 5000                # live rows compared with the reference
+  check_interval_s: 300
+  min_window_rows: 5000            # a periodic check waits for a FULL window (= window_rows); must be <= window_rows
+  psi_threshold: 0.2
+  effect_threshold: 0.1            # Wasserstein-1 distance / reference std
+  n_bins: 10
+  min_features_drifted: 3
+  score_psi_threshold: 0.2
+  alert_rate_ratio_bounds: [0.5, 2.0]
+  alert_rate_alpha: 0.001
+  min_positives_for_performance: 30
+  bootstrap_resamples: 300
+  use_stream_labels: true          # SIMULATION ONLY: the producer attaches the true label; real labels arrive late
+  reports_dir: "reports/drift"
+  live_dir: "data/live"
+  model_reload_check_s: 5          # how often the served model file is checked for a new version
+
+retraining:
+  registry_name: "fraud_sentinel"
+  cooldown_s: 3600                 # minimum time between retraining launches
+  min_labeled_rows: 2000
+  min_labeled_positives: 40
+  holdout_frac: 0.35               # newest share of recent labelled rows frozen as the fixed evaluation set
+  min_eval_positives: 15
+  recent_weight: 3.0               # sample weight of recent rows relative to development rows
+  eval_bootstrap: 500
+  min_p_better: 0.95               # P(candidate beats champion) required on the fixed evaluation set
+  regression_tolerance: 0.05       # max PR-AUC drop allowed on the ORIGINAL test block

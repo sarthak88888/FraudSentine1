@@ -1,0 +1,23 @@
+FROM python:3.11-slim
+
+LABEL description="FraudSentinel Kafka streaming consumer (also used for the trainer and producer jobs)"
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+COPY config/ ./config/
+
+RUN useradd -m appuser && chown -R appuser /app
+USER appuser
+
+EXPOSE 8001
+
+HEALTHCHECK --interval=20s --timeout=5s --start-period=60s --retries=3 \
+  CMD ["python", "-m", "src.healthcheck", "consumer"]
+
+CMD ["python", "-m", "src.streaming.consumer"]

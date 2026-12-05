@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies (notebook packages are not needed to test)
+        run: |
+          grep -v -E '^(jupyter|ipykernel)' requirements.txt > requirements-ci.txt
+          python -m pip install --upgrade pip
+          pip install -r requirements-ci.txt "setuptools<81" ruff==0.17.6
+
+      - name: Lint
+        run: ruff check --select F,E4,E7,E9 --ignore E701,E702,E703,E731 src tests scripts
+
+      - name: Compose file is valid
+        run: docker compose config -q
+
+      - name: Unit and integration tests
+        run: python -m pytest -q --ignore=tests/test_trainer_smoke.py
+
+      - name: Training smoke test (tiny synthetic data, end to end)
+        run: python -m pytest -q tests/test_trainer_smoke.py
