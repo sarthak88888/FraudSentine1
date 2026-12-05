@@ -133,12 +133,12 @@ The original project was an XGBoost + FastAPI + Kafka + MLflow pipeline whose RE
 - **The drift rule ignores a single extreme outlier by design.**
 - **Throughput is in-process**, on one machine, not measured end to end through Kafka.
 - **Streaming is at-least-once**, so duplicates are possible. One Kafka broker, no TLS or authentication, the API has no authentication, and the Grafana password is the default `admin`.
-- **Not verified:** the full-window drift check inside the Docker stack after the last change; the CI workflow on GitHub (it has never run there); the trainer container; any hosted deployment (not attempted: the streaming part needs a broker and a long-running process); clean Ctrl+C shutdown output of the consumer; the retraining flow over real Kafka; the shape of `reports/cost_curve.png`; why cross-validation scores differ between machines (0.7515 in the sandbox vs 0.761 on mine, probably thread count).
+- **Not verified:** the full-window drift check inside the Docker stack after the last change; the trainer container; any hosted deployment (not attempted: the streaming part needs a broker and a long-running process); clean Ctrl+C shutdown output of the consumer; the retraining flow over real Kafka; the shape of `reports/cost_curve.png`; why cross-validation scores differ between machines (0.7515 in the sandbox vs 0.761 on mine, probably thread count).
 - **One unreproduced failure:** `can't start new thread` once during `drift_demo --quick`; a later run took 55 s and passed. Cause unknown.
 
 ## Tests and CI
 
-`python -m pytest -q` runs the suite (617 passed, 1 skipped as of this commit). Besides unit tests it has mutation-checked static tests for the Compose file, Dockerfiles, Prometheus and Grafana files (every metric in a dashboard query must exist in the real exposition), the Makefile and the CI workflow. `.github/workflows/ci.yml` runs ruff, a Compose validation, the tests and a training smoke test; it has not yet run on GitHub.
+`python -m pytest -q` runs the suite (617 passed, 1 skipped as of this commit). Besides unit tests it has mutation-checked static tests for the Compose file, Dockerfiles, Prometheus and Grafana files (every metric in a dashboard query must exist in the real exposition), the Makefile and the CI workflow. `.github/workflows/ci.yml` runs ruff, a Compose validation, the tests and a training smoke test. Its first run on GitHub (Python 3.11, Ubuntu) passed in 3 min 34 s.
 
 More: [docs/DECISIONS.md](docs/DECISIONS.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/INTERVIEW.md](docs/INTERVIEW.md).
 

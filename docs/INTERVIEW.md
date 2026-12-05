@@ -30,4 +30,4 @@ Numbers below are from this repository's runs (see the README for how each was m
 
 **9. What breaks if you deploy this on a free tier?** The API alone could run (once a model is baked in or downloaded; `models/` is not in the image). The streaming part needs a Kafka broker, Redis and a long-running process; I did not deploy it and say so.
 
-**10. What would you do next?** Verify the full-window change in the Docker stack, run CI on GitHub, measure end-to-end latency through Kafka, replace the simulated card ids with a real entity key, and add authentication.
+**10. What would you do next?** Verify the full-window change in the Docker stack, measure end-to-end latency through Kafka, replace the simulated card ids with a real entity key, and add authentication.
