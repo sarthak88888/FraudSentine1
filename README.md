@@ -144,4 +144,4 @@ More: [docs/DECISIONS.md](docs/DECISIONS.md), [docs/DEPLOYMENT.md](docs/DEPLOYME
 
 ## License
 
-MIT. Copyright (c) 2026 abduldaayim (original FraudSentinel) and Sarthak Pundir (modifications).
+MIT. Copyright (c) 2026 Sarthak Pundir
