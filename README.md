@@ -2,7 +2,7 @@
 
 Credit-card fraud detection as a small, honest ML-engineering project: a calibrated XGBoost model, a FastAPI scoring service, a Kafka streaming consumer with SHAP explanations, drift monitoring, gated retraining with a model registry, and Prometheus/Grafana observability. Everything runs locally with Docker Compose.
 
-> **Extended from [abduldaayim/FraudSentinel](https://github.com/abduldaayim/FraudSentinel)** (XGBoost + FastAPI + Kafka + MLflow). I own this fork; it is not the original author's work. See [What I changed](#what-i-changed).
+> **Extended from [abduldaayim/FraudSentinel](https://github.com/abduldaayim/FraudSentinel)** (XGBoost + FastAPI + Kafka + MLflow). This repository is my own continuation of that project, not a GitHub fork and not the original author's work. See [What I changed](#what-i-changed).
 
 **How to read the numbers.** Each number comes from a command that was run. *Verified (my machine)* = Windows 11, Ryzen 9 5900HX, 16 GB, CPU only, Python 3.11.9. *Sandbox* = a Linux container (Python 3.12). Anything not measured is listed under [Limitations](#limitations).
 
